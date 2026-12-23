@@ -10,7 +10,6 @@ if ! gh auth status >/dev/null 2>&1; then
 fi
 
 # 1. Bump patch version from the latest release tag
-git fetch --tags origin
 LATEST_TAG=$(git tag --sort=-v:refname | sed -n '1p')
 OLD_VER=${LATEST_TAG#v}
 if [ -z "$OLD_VER" ]; then
@@ -35,9 +34,9 @@ SIZE=$(du -h dist/roam-cli-macos-arm64.tar.gz | cut -f1)
 echo "📦 dist/roam-cli-macos-arm64.tar.gz ($SIZE)"
 
 # 5. Push commit and tag after a successful build
-git push origin main
+git -c credential.helper='!gh auth git-credential' push "https://github.com/$REPO.git" main
 git tag "$TAG"
-git push origin "$TAG"
+git -c credential.helper='!gh auth git-credential' push "https://github.com/$REPO.git" "$TAG"
 
 # 6. Create GitHub release and upload asset
 echo "📤 Publishing release..."

@@ -73,7 +73,7 @@ bb daily lisp                             # Today's daily note
 bb context lisp DNiwQCo34                 # Ancestor path → target block
 ```
 
-`bb pull` shows edit time (or creation time as a fallback) in the local timezone. Use `--time`, `--uid`, or `--count` to toggle individual metadata fields, or `--clean` to suppress all metadata.
+`bb pull` shows edit time (or creation time as a fallback) in the local timezone. The root always shows its timestamp; descendants show one only when it differs from their parent's timestamp at minute precision. Use `--time`, `--uid`, or `--count` to toggle individual metadata fields, or `--clean` to suppress all metadata.
 
 ### Write
 

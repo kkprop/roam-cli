@@ -153,21 +153,26 @@
   (.format (java.text.SimpleDateFormat. "MM-dd HH:mm") (java.util.Date. (long ms))))
 
 (defn- format-pull-tree
-  "Render pull results with timestamps and combined UID/child-count metadata."
-  [block indent opts]
-  (let [gk (:graph-key opts)
-        raw (or (:block/string block) (:node/title block) "")
-        s (resolve-refs gk raw)
-        children (sort-by #(or (:block/order %) 0) (or (:block/children block) []))
-        timestamp (when-let [ms (and (:time opts) (or (:edit/time block) (:create/time block)))]
-                    (str " [" (format-pull-timestamp ms) "]"))
-        uid (when (:uid opts) (:block/uid block))
-        cnt (when (and (:count opts) (seq children)) (str "+" (count children)))
-        metadata (when (or uid cnt)
-                   (str " [" (str/join " " (remove nil? [uid cnt])) "]"))
-        prefix (apply str (repeat indent "  "))]
-    (str prefix "• " s (or timestamp "") (or metadata "") "\n"
-         (apply str (map #(format-pull-tree % (inc indent) opts) children)))))
+  "Render pull results with parent-relative timestamps and UID/child-count metadata."
+  ([block indent opts]
+   (format-pull-tree block indent opts nil))
+  ([block indent opts parent-ms]
+   (let [gk (:graph-key opts)
+         raw (or (:block/string block) (:node/title block) "")
+         s (resolve-refs gk raw)
+         children (sort-by #(or (:block/order %) 0) (or (:block/children block) []))
+         ms (or (:edit/time block) (:create/time block))
+         time (when ms (format-pull-timestamp ms))
+         parent-time (when parent-ms (format-pull-timestamp parent-ms))
+         timestamp (when (and (:time opts) time (not= time parent-time))
+                     (str " [" time "]"))
+         uid (when (:uid opts) (:block/uid block))
+         cnt (when (and (:count opts) (seq children)) (str "+" (count children)))
+         metadata (when (or uid cnt)
+                    (str " [" (str/join " " (remove nil? [uid cnt])) "]"))
+         prefix (apply str (repeat indent "  "))]
+     (str prefix "• " s (or timestamp "") (or metadata "") "\n"
+          (apply str (map #(format-pull-tree % (inc indent) opts ms) children))))))
 
 (defn- format-query-table
   "Format query results as aligned columns."

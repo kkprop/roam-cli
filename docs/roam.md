@@ -19,7 +19,7 @@ bb read lisp "October 14th, 2025"
 # Read block by UID
 bb read lisp KFl4IwYNL
 
-# Deep pull — full nested tree with timestamps, UIDs, and child counts
+# Deep pull — parent-relative timestamps, UIDs, and child counts
 bb pull lisp KFl4IwYNL
 # • Block text [12-23 11:03] [KFl4IwYNL +1]
 #   • Child text [12-23 11:04] [D18PudtCE]
