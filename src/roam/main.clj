@@ -33,7 +33,7 @@
   {"read"            (fn [[g & rest]]    (if g (apply read/read-cli g rest)
                                             (println "Usage: roam-cli read <graph> [--uid] [--count] <page-or-uid>")))
    "pull"            (fn [[g & rest]]    (if g (apply read/pull-cli g rest)
-                                            (println "Usage: roam-cli pull <graph> [--uid] [--count] <uid>")))
+                                            (println "Usage: roam-cli pull <graph> [--uid] [--count] [--time] [--clean] <uid>")))
    "pull-shallow"    (fn [[g uid]]      (if (and g uid) (read/pull-shallow-cli g uid)
                                             (println "Usage: roam-cli pull-shallow <graph> <uid>")))
    "daily"           (fn [[g & rest]]   (if g (apply read/daily-cli g rest)

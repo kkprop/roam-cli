@@ -7,9 +7,9 @@ CLI for Roam Research graphs. Read, write, search, and query from the terminal.
 ### Download binary (macOS arm64)
 
 ```bash
-curl -L https://github.com/kkprop/roam-cli/releases/latest/download/roam-macos-arm64.tar.gz | tar xz
-mv roam /usr/local/bin/
-roam --version
+curl -L https://github.com/kkprop/roam-cli/releases/latest/download/roam-cli-macos-arm64.tar.gz | tar xz
+mv roam-cli /usr/local/bin/
+roam-cli --version
 ```
 
 ### Build from source
@@ -58,7 +58,7 @@ bb graphs
 
 ```bash
 bb read <graph> <page-or-uid>       # Auto-detect page title or block UID
-bb pull <graph> <uid>               # Deep pull block with all nested children
+bb pull <graph> <uid>               # Deep pull with timestamps, UIDs, and child counts
 bb daily <graph>                    # Show today's daily page
 bb context <graph> <uid>            # Show block with full ancestor chain
 ```
@@ -72,6 +72,8 @@ bb pull lisp D18PudtCE                    # Deep pull with timestamps
 bb daily lisp                             # Today's daily note
 bb context lisp DNiwQCo34                 # Ancestor path → target block
 ```
+
+`bb pull` shows edit time (or creation time as a fallback) in the local timezone. Use `--time`, `--uid`, or `--count` to toggle individual metadata fields, or `--clean` to suppress all metadata.
 
 ### Write
 

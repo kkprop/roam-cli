@@ -5,3 +5,15 @@ tmp/
 .cpcache/
 dist/
 scripts/cron-backup.sh
+
+# Local pilot crew configuration and runtime state
+/crew.edn
+/persona/
+/data/
+/Architect.md
+/Builder.md
+/Scribe.md
+/Sentinel.md
+/Tester.md
+/co.md
+/ops.md

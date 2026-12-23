@@ -120,16 +120,17 @@
 ;; ── Output formatting ────────────────────────────────────────────────────────
 
 (defn- parse-flags
-  "Extract display flags from args. Defaults: uid=true, count=true.
-   --clean suppresses both. --uid/--count toggle individually."
+  "Extract display flags from args. Defaults: uid=true, count=true, time=true.
+   --clean suppresses all three. --uid/--count/--time toggle individually."
   [args]
-  (loop [remaining args, opts {:uid true :count true}]
+  (loop [remaining args, opts {:uid true :count true :time true}]
     (if (empty? remaining)
       [opts remaining]
       (case (first remaining)
-        "--clean" (recur (rest remaining) (assoc opts :uid false :count false))
+        "--clean" (recur (rest remaining) (assoc opts :uid false :count false :time false))
         "--uid"   (recur (rest remaining) (update opts :uid not))
         "--count" (recur (rest remaining) (update opts :count not))
+        "--time"  (recur (rest remaining) (update opts :time not))
         "--refs"  (recur (rest remaining) (assoc opts :refs true))
         [opts (vec remaining)]))))
 
@@ -147,6 +148,26 @@
          prefix (apply str (repeat indent "  "))]
      (str prefix "- " s (or uid-str "") (or cnt-str "") "\n"
           (apply str (map #(format-tree % (inc indent) opts) children))))))
+
+(defn- format-pull-timestamp [ms]
+  (.format (java.text.SimpleDateFormat. "MM-dd HH:mm") (java.util.Date. (long ms))))
+
+(defn- format-pull-tree
+  "Render pull results with timestamps and combined UID/child-count metadata."
+  [block indent opts]
+  (let [gk (:graph-key opts)
+        raw (or (:block/string block) (:node/title block) "")
+        s (resolve-refs gk raw)
+        children (sort-by #(or (:block/order %) 0) (or (:block/children block) []))
+        timestamp (when-let [ms (and (:time opts) (or (:edit/time block) (:create/time block)))]
+                    (str " [" (format-pull-timestamp ms) "]"))
+        uid (when (:uid opts) (:block/uid block))
+        cnt (when (and (:count opts) (seq children)) (str "+" (count children)))
+        metadata (when (or uid cnt)
+                   (str " [" (str/join " " (remove nil? [uid cnt])) "]"))
+        prefix (apply str (repeat indent "  "))]
+    (str prefix "• " s (or timestamp "") (or metadata "") "\n"
+         (apply str (map #(format-pull-tree % (inc indent) opts) children)))))
 
 (defn- format-query-table
   "Format query results as aligned columns."
@@ -238,10 +259,10 @@
         g (->key graph-key)
         opts (assoc opts :graph-key g)]
     (if-not uid
-      (println "Usage: bb pull <graph> [--uid] [--count] <uid>")
+      (println "Usage: bb pull <graph> [--uid] [--count] [--time] [--clean] <uid>")
       (let [result (pull-block g uid :deep true)]
         (if (and result (not (:error result)))
-          (print (format-tree result 0 opts))
+          (print (format-pull-tree result 0 opts))
           (println "❌ Not found:" uid))))))
 
 (defn pull-shallow-cli [graph-key uid]
